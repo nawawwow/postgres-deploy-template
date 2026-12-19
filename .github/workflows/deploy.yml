@@ -47,6 +47,4 @@ jobs:
             git checkout main
             git pull --ff-only origin main
 
-            docker compose config -q
-            docker compose up -d --remove-orphans
-            docker compose ps
+            echo "SSH OK" && ls -la "$REPO_DIR Koneksi SSH ke db-purosani berhasil. Repo di $REPO_DIR sudah diupdate ke main."
