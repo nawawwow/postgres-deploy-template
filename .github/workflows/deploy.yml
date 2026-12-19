@@ -47,4 +47,6 @@ jobs:
             git checkout main
             git pull --ff-only origin main
 
-            echo "SSH OK && ls -la $REPO_DIR Koneksi SSH ke db-purosani berhasil. Repo di $REPO_DIR sudah diupdate ke main."
+            echo "SSH OK"
+            ls -la "$REPO_DIR"
+            echo "Koneksi SSH ke db-purosani berhasil. Repo di $REPO_DIR sudah diupdate ke main."
