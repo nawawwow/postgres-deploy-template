@@ -1,0 +1,52 @@
+name: Deploy DB Infra
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-db-purosani
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+          hostname: gh-runner-purosani
+
+      - name: Deploy via SSH to db-purosani
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            REPO_DIR="/opt/purosani-db-infra"
+            if [ ! -d "$REPO_DIR/.git" ]; then
+              echo "Error: $REPO_DIR bukan repo git. Clone dulu di db-purosani."
+              exit 1
+            fi
+
+            cd "$REPO_DIR"
+            git fetch origin main
+            git checkout main
+            git pull --ff-only origin main
+
+            docker compose config -q
+            docker compose up -d --remove-orphans
+            docker compose ps
